@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HYPER-CORE | GERADOR DE SENSI PRO</title>
+    <style>
+        /* --- ESTILO CYBER DARK / NEON --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: #050508;
+            color: #e2e2e9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: radial-gradient(circle at center, #140d24 0%, #050508 80%);
+        }
+
+        span {
+            color: #bf55ec;
+            text-shadow: 0 0 10px rgba(191, 85, 236, 0.5);
+        }
+
+        .panel-container {
+            width: 100%;
+            max-width: 360px;
+            background: #0d0d14;
+            border: 2px solid #bf55ec;
+            border-radius: 10px;
+            box-shadow: 0 0 25px rgba(191, 85, 236, 0.4);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #131320;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #221f35;
+        }
+
+        .panel-header h3 {
+            font-size: 16px;
+            letter-spacing: 2px;
+            color: #fff;
+        }
+
+        .panel-header h3 span { color: #ff007f; text-shadow: 0 0 8px #ff007f; }
+
+        .panel-body { padding: 15px; }
+
+        .status-text {
+            color: #6a6a85;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* --- TELA DE LOGIN (KEY) --- */
+        .key-screen input {
+            width: 100%;
+            padding: 12px;
+            background: #06060a;
+            border: 1px solid #221f35;
+            border-radius: 4px;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 15px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .key-screen input:focus { border-color: #ff007f; }
+
+        .btn-inject {
+            width: 100%;
+            background: linear-gradient(45deg, #bf55ec, #ff007f);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .btn-inject:hover { transform: scale(1.02); box-shadow: 0 0 15px #ff007f; }
+
+        .error-text { color: #ff3333; font-size: 12px; text-align: center; margin-top: 10px; }
+
+        /* --- TELA DE COMANDOS --- */
+        .functions-screen { display: none; }
+
+        .switch-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #131320;
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border: 1px solid #1a1a2e;
+        }
+
+        .switch-info h4 { font-size: 13px; color: #fff; margin-bottom: 2px; }
+        .switch-info p { font-size: 10px; color: #6a6a85; }
+
+        /* Switches Estilizados */
+        .switch { position: relative; display: inline-block; width: 40px; height: 22px; }
+        .switch input { display: none; }
+        .slider {
+            position: absolute; cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #221f35; transition: .3s; border-radius: 22px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px;
+            left: 3px; bottom: 3px; background-color: #fff;
+            transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #bf55ec; }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* Bloco de Output / Resultado do Pack */
+        .output-box {
+            background: #06060a;
+            border: 1px solid #221f35;
+            border-radius: 4px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 11px;
+            color: #00ff7f;
+            margin-top: 15px;
+            display: none;
+            white-space: pre-line;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="panel-container">
+        <div class="panel-header">
+            <h3>HYPER-CORE <span>1.0M</span></h3>
+        </div>
+        
+        <div class="panel-body">
+            <div class="key-screen" id="tela-login">
+                <p class="status-text">REQUER CHAVE DE ACESSO</p>
+                <input type="text" id="key-input" placeholder="INSIRA A CHAVE DE ACESSO">
+                <button class="btn-inject" onclick="validarAcesso()">ENTRAR NO PAINEL</button>
+                <p class="error-text" id="erro-login"></p>
+            </div>
+
+            <div class="functions-screen" id="tela-funcoes">
+                <p class="status-text" style="color: #00ff7f; font-weight: bold;">CALIBRADOR DE FLUXO ATIVO</p>
+                
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Calibrar Mira</h4>
+                        <p>Sincroniza pixels do toque nativo</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-calibrar" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Precision Mode</h4>
+                        <p>Evita oscilação em disparos longos</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-precision" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Full Capa Colado</h4>
+                        <p>Calcula arraste ideal vertical</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-fullcapa" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>No Recoil</h4>
+                        <p>Ajuste para estabilização de espalhamento</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-norecoil" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Mira Grudante na Cabeça</h4>
+                        <p>Centraliza zona de foco superior</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-grudante" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Não Passar da Cabeça</h4>
+                        <p>Trava limite de fricção do eixo Y</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-limite" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="switch-container">
+                    <div class="switch-info">
+                        <h4>Aumentar HS +50%</h4>
+                        <p>Otimização de DPI sugerida para taxa fixa</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="opc-hs" onchange="atualizarGerador()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="output-box" id="output-config"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validarAcesso() {
+            const entradaKey = document.getElementById('key-input').value;
+            const erro = document.getElementById('erro-login');
+            
+            if (entradaKey === "2016") {
+                document.getElementById('tela-login').style.display = 'none';
+                document.getElementById('tela-funcoes').style.display = 'block';
+            } else {
+                erro.innerText = "CHAVE INVÁLIDA.";
+            }
+        }
+
+        function atualizarGerador() {
+            const output = document.getElementById('output-config');
+            let textoConfig = "// CONFIGURAÇÃO GERADA //\n";
+            let ativo = false;
+
+            if (document.getElementById('opc-calibrar').checked) {
+                textoConfig += "DPI_Fov: 740\nVelocidade_Ponteiro: 100%\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-precision').checked) {
+                textoConfig += "Sensibilidade_RedDot: 94\nFriccao_Scroll: 0.002\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-fullcapa').checked) {
+                textoConfig += "Botao_Atirar: 48%\nPosicao_Eixo: Baixo\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-norecoil').checked) {
+                textoConfig += "Estabilizar_Armas: Ativado\nDelay_Toque: 0ms\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-grudante').checked) {
+                textoConfig += "Foco_Superior: Maximo\nSensi_Geral: 98\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-limite').checked) {
+                textoConfig += "Trava_Eixo_Y: Ativa\nLimite_Arraste: Seguro\n";
+                ativo = true;
+            }
+            if (document.getElementById('opc-hs').checked) {
+                textoConfig += "Multiplicador_Capa: 1.5x\nDPI_Recomendada: 800\n";
+                ativo = true;
+            }
+
+            if (ativo) {
+                output.style.display = 'block';
+                output.innerText = textoConfig + "\n[Configure no seu Android para aplicar]";
+            } else {
+                output.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
